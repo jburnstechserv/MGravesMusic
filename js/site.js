@@ -21,17 +21,170 @@
     }
   });
 
-  // Spotify players (built from the track links in config.js)
-  document.querySelectorAll("[data-spotify-embed]").forEach(function (box) {
-    var url = get(box.getAttribute("data-spotify-embed"));
-    var m = url && url.match(/open\.spotify\.com\/(track|album|artist|playlist)\/([A-Za-z0-9]+)/);
-    if (!m) { box.remove(); return; }
-    var f = document.createElement("iframe");
-    f.src = "https://open.spotify.com/embed/" + m[1] + "/" + m[2] + "?utm_source=generator&theme=0";
-    f.title = box.getAttribute("data-title") || "Spotify player";
-    f.loading = "lazy";
-    f.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-    box.appendChild(f);
+  // ---------- Song previews with 1-second fade in / fade out ----------
+  // Uses the 30-second Apple Music preview for each single (from the Apple
+  // links in config.js), played in our own player so the volume can be faded.
+  var FADE = 1000; // ms
+  var players = [];
+
+  function fmt(t) {
+    t = Math.max(0, Math.floor(t || 0));
+    return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2);
+  }
+
+  function lookupPreview(appleUrl) {
+    return new Promise(function (resolve, reject) {
+      var m = appleUrl && appleUrl.match(/\/(\d+)(?:\?|$)/);
+      if (!m) { reject(); return; }
+      var cb = "mgPreview" + Math.random().toString(36).slice(2);
+      var sc = document.createElement("script");
+      var timer = setTimeout(function () { cleanup(); reject(); }, 8000);
+      function cleanup() { clearTimeout(timer); delete window[cb]; sc.remove(); }
+      window[cb] = function (data) {
+        cleanup();
+        var song = (data.results || []).filter(function (r) { return r.previewUrl; })[0];
+        song ? resolve(song.previewUrl) : reject();
+      };
+      sc.onerror = function () { cleanup(); reject(); };
+      sc.src = "https://itunes.apple.com/lookup?id=" + m[1] + "&entity=song&callback=" + cb;
+      document.head.appendChild(sc);
+    });
+  }
+
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ctx = null;
+
+  function Preview(box) {
+    var self = this;
+    var btn = box.querySelector(".pv-btn");
+    var bar = box.querySelector(".pv-bar");
+    var fill = bar.querySelector("i");
+    var time = box.querySelector(".pv-time");
+    var audio = null, gain = null, urlP = null, fadingOut = false, rafVol = null;
+
+    function setUI(state) { box.setAttribute("data-state", state); btn.setAttribute("aria-label", (state === "playing" ? "Pause" : "Play") + " preview"); }
+
+    // Fade helper: Web Audio gain when available (works on iPhone too),
+    // otherwise ramp the element volume.
+    function fadeTo(target, ms) {
+      if (gain) {
+        var now = ctx.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(gain.gain.value, now);
+        gain.gain.linearRampToValueAtTime(target, now + ms / 1000);
+      } else if (audio) {
+        cancelAnimationFrame(rafVol);
+        var from = audio.volume, t0 = performance.now();
+        (function step(t) {
+          var k = Math.min(1, (t - t0) / ms);
+          audio.volume = from + (target - from) * k;
+          if (k < 1) rafVol = requestAnimationFrame(step);
+        })(t0);
+      }
+    }
+
+    function build(url, useWebAudio) {
+      var a = new Audio();
+      a.preload = "auto";
+      if (useWebAudio) a.crossOrigin = "anonymous";
+      a.src = url;
+      a.addEventListener("timeupdate", function () {
+        var d = a.duration || 30;
+        fill.style.width = (a.currentTime / d * 100) + "%";
+        time.textContent = fmt(a.currentTime) + " / " + fmt(d);
+        bar.setAttribute("aria-valuenow", Math.floor(a.currentTime));
+        // start the fade-out one second before the clip ends
+        if (!fadingOut && d - a.currentTime <= FADE / 1000 && !a.paused) {
+          fadingOut = true;
+          fadeTo(0, Math.max(50, (d - a.currentTime) * 1000));
+        }
+      });
+      a.addEventListener("ended", function () {
+        fadingOut = false; a.currentTime = 0; fill.style.width = "0%"; setUI("idle");
+      });
+      return a;
+    }
+
+    function ensureAudio() {
+      if (audio) return Promise.resolve();
+      if (!urlP) urlP = lookupPreview(get(box.getAttribute("data-preview")));
+      return urlP.then(function (url) {
+        if (AC) {
+          try {
+            ctx = ctx || new AC();
+            var a = build(url, true);
+            return new Promise(function (res) {
+              var done = false;
+              a.addEventListener("canplay", function () {
+                if (done) return; done = true;
+                gain = ctx.createGain(); gain.gain.value = 0;
+                ctx.createMediaElementSource(a).connect(gain).connect(ctx.destination);
+                audio = a; res();
+              }, { once: true });
+              a.addEventListener("error", function () {
+                if (done) return; done = true;
+                audio = build(url, false); audio.volume = 0; res(); // fallback without Web Audio
+              }, { once: true });
+              a.load();
+            });
+          } catch (e) { /* fall through */ }
+        }
+        audio = build(url, false); audio.volume = 0;
+      });
+    }
+
+    self.play = function () {
+      players.forEach(function (p) { if (p !== self) p.pause(); });
+      setUI("loading");
+      ensureAudio().then(function () {
+        if (ctx && ctx.state === "suspended") ctx.resume();
+        fadingOut = false;
+        if (gain) gain.gain.setValueAtTime(0, ctx.currentTime); else audio.volume = 0;
+        var pr = audio.play();
+        setUI("playing");
+        fadeTo(1, FADE);
+        if (pr && pr.catch) pr.catch(function () { setUI("idle"); });
+      }).catch(function () {
+        setUI("error");
+        box.querySelector(".pv-label").textContent = "Preview unavailable. Use the buttons above to listen.";
+      });
+    };
+
+    self.pause = function () {
+      if (!audio || audio.paused || box.getAttribute("data-state") !== "playing") return;
+      setUI("idle");
+      fadeTo(0, FADE);
+      var a = audio;
+      setTimeout(function () { if (box.getAttribute("data-state") !== "playing") a.pause(); }, FADE);
+    };
+
+    btn.addEventListener("click", function () {
+      box.getAttribute("data-state") === "playing" ? self.pause() : self.play();
+    });
+
+    function seekTo(frac) {
+      if (!audio || !audio.duration) return;
+      audio.currentTime = Math.max(0, Math.min(audio.duration - 1.2, frac * audio.duration));
+      fadingOut = false;
+      if (box.getAttribute("data-state") === "playing") fadeTo(1, 250);
+    }
+    bar.addEventListener("click", function (e) {
+      var r = bar.getBoundingClientRect();
+      seekTo((e.clientX - r.left) / r.width);
+    });
+    bar.addEventListener("keydown", function (e) {
+      if (!audio || !audio.duration) return;
+      if (e.key === "ArrowRight") seekTo((audio.currentTime + 5) / audio.duration);
+      if (e.key === "ArrowLeft") seekTo((audio.currentTime - 5) / audio.duration);
+    });
+
+    setUI("idle");
+    players.push(self);
+  }
+
+  document.querySelectorAll("[data-preview]").forEach(function (box) {
+    if (!get(box.getAttribute("data-preview"))) { box.remove(); return; }
+    new Preview(box);
   });
 
   // Mobile menu

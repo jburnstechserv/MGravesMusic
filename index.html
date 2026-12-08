@@ -15,8 +15,9 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=4">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -53,12 +54,12 @@
 
     <section class="hero" aria-label="Introduction">
       <div class="hero-bg" aria-hidden="true">
-      <div class="bg" style="background-image:url(assets/img/carousel-1.jpg)"></div>
-      <div class="bg" style="background-image:url(assets/img/carousel-2.jpg)"></div>
-      <div class="bg" style="background-image:url(assets/img/carousel-3.jpg)"></div>
-      <div class="bg" style="background-image:url(assets/img/carousel-4.jpg)"></div>
-      <div class="bg" style="background-image:url(assets/img/carousel-5.jpg)"></div>
-      <div class="bg" style="background-image:url(assets/img/carousel-6.jpg)"></div>
+      <div class="bg" style="background-image:url(assets/img/carousel-1-blur.webp)"></div>
+      <div class="bg" style="background-image:url(assets/img/carousel-2-blur.webp)"></div>
+      <div class="bg" style="background-image:url(assets/img/carousel-3-blur.webp)"></div>
+      <div class="bg" style="background-image:url(assets/img/carousel-4-blur.webp)"></div>
+      <div class="bg" style="background-image:url(assets/img/carousel-5-blur.webp)"></div>
+      <div class="bg" style="background-image:url(assets/img/carousel-6-blur.webp)"></div>
       </div>
       <div class="wrap">
         <div>
@@ -75,12 +76,12 @@
           </div>
         </div>
         <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Photos of Michael G">
-          <div class="slide"><img src="assets/img/carousel-1.jpg" alt="Michael G, photo 1 of 6" ></div>
-          <div class="slide"><img src="assets/img/carousel-2.jpg" alt="Michael G, photo 2 of 6" loading="lazy"></div>
-          <div class="slide"><img src="assets/img/carousel-3.jpg" alt="Michael G, photo 3 of 6" loading="lazy"></div>
-          <div class="slide"><img src="assets/img/carousel-4.jpg" alt="Michael G, photo 4 of 6" loading="lazy"></div>
-          <div class="slide"><img src="assets/img/carousel-5.jpg" alt="Michael G, photo 5 of 6" loading="lazy"></div>
-          <div class="slide"><img src="assets/img/carousel-6.jpg" alt="Michael G, photo 6 of 6" loading="lazy"></div>
+          <div class="slide"><picture><source type="image/webp" srcset="assets/img/carousel-1-480.webp 480w, assets/img/carousel-1-768.webp 768w" sizes="(max-width: 640px) 340px, 470px"><img src="assets/img/carousel-1.jpg" alt="Michael G, photo 1 of 6" width="768" height="1024" decoding="async" fetchpriority="high"></picture></div>
+          <div class="slide"><picture><source type="image/webp" srcset="assets/img/carousel-2-360.webp 360w" sizes="(max-width: 640px) 340px, 470px"><img src="assets/img/carousel-2.jpg" alt="Michael G, photo 2 of 6" width="360" height="540" loading="lazy" decoding="async"></picture></div>
+          <div class="slide"><picture><source type="image/webp" srcset="assets/img/carousel-3-360.webp 360w" sizes="(max-width: 640px) 340px, 470px"><img src="assets/img/carousel-3.jpg" alt="Michael G, photo 3 of 6" width="360" height="480" loading="lazy" decoding="async"></picture></div>
+          <div class="slide"><picture><source type="image/webp" srcset="assets/img/carousel-4-360.webp 360w" sizes="(max-width: 640px) 340px, 470px"><img src="assets/img/carousel-4.jpg" alt="Michael G, photo 4 of 6" width="360" height="540" loading="lazy" decoding="async"></picture></div>
+          <div class="slide"><picture><source type="image/webp" srcset="assets/img/carousel-5-360.webp 360w" sizes="(max-width: 640px) 340px, 470px"><img src="assets/img/carousel-5.jpg" alt="Michael G, photo 5 of 6" width="360" height="480" loading="lazy" decoding="async"></picture></div>
+          <div class="slide"><picture><source type="image/webp" srcset="assets/img/carousel-6-480.webp 480w, assets/img/carousel-6-768.webp 768w" sizes="(max-width: 640px) 340px, 470px"><img src="assets/img/carousel-6.jpg" alt="Michael G, photo 6 of 6" width="768" height="1024" loading="lazy" decoding="async"></picture></div>
           <div class="carousel-ui">
             <button data-carousel-prev aria-label="Previous photo">&#8592;</button>
             <div class="dots" data-carousel-dots><button aria-label="Show photo 1"></button><button aria-label="Show photo 2"></button><button aria-label="Show photo 3"></button><button aria-label="Show photo 4"></button><button aria-label="Show photo 5"></button><button aria-label="Show photo 6"></button></div>
@@ -118,11 +119,11 @@
         </div>
         <div class="tiles">
           <a class="tile reveal" href="projects.html#mr-sweet">
-            <img src="assets/img/cover-mr-sweet.jpg" alt="Mr. Sweet single cover art" loading="lazy">
+            <picture><source type="image/webp" srcset="assets/img/cover-mr-sweet-480.webp 480w, assets/img/cover-mr-sweet-800.webp 800w, assets/img/cover-mr-sweet-1200.webp 1200w" sizes="(max-width: 640px) 92vw, 46vw"><img src="assets/img/cover-mr-sweet.jpg" alt="Mr. Sweet single cover art" width="1200" height="1200" loading="lazy" decoding="async"></picture>
             <span class="tile-label"><b>Mr. Sweet</b><small>Single</small></span>
           </a>
           <a class="tile reveal" href="projects.html#out-my-head">
-            <img src="assets/img/cover-out-my-head.jpg" alt="Out My Head single cover art" loading="lazy">
+            <picture><source type="image/webp" srcset="assets/img/cover-out-my-head-480.webp 480w, assets/img/cover-out-my-head-800.webp 800w, assets/img/cover-out-my-head-1200.webp 1200w" sizes="(max-width: 640px) 92vw, 46vw"><img src="assets/img/cover-out-my-head.jpg" alt="Out My Head single cover art" width="1200" height="1200" loading="lazy" decoding="async"></picture>
             <span class="tile-label"><b>Out My Head</b><small>Single</small></span>
           </a>
         </div>
@@ -149,7 +150,7 @@
     </div>
   </footer>
 
-  <script src="js/config.js"></script>
-  <script src="js/site.js"></script>
+  <script src="js/config.js?v=4" defer></script>
+  <script src="js/site.js?v=4" defer></script>
 </body>
 </html>

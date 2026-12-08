@@ -15,8 +15,9 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=4">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -65,7 +66,7 @@
     <section class="section" style="padding-top:0">
       <div class="wrap about-grid">
         <div class="about-photo reveal">
-          <figure><img src="assets/img/bio-1.jpg" alt="Michael G headshot in a black leather jacket and red tie"></figure>
+          <figure><picture><source type="image/webp" srcset="assets/img/bio-1-480.webp 480w, assets/img/bio-1-768.webp 768w" sizes="(max-width: 900px) 92vw, 40vw"><img src="assets/img/bio-1.jpg" alt="Michael G headshot in a black leather jacket and red tie" width="768" height="1024" decoding="async"></picture></figure>
         </div>
         <div>
           <p class="bio-lead reveal">Michael Graves (Michael G) is an east coast based singer-songwriter, performer, and educator centered on creating <em>genre-breaking</em> songs and experiences that audiences can claim for themselves.</p>
@@ -97,7 +98,7 @@
             <a class="btn" href="booking.html">Booking</a>
           </div>
         </div>
-        <img class="reveal" src="assets/img/bio-2.jpg" alt="Michael G seated in a red velvet chair wearing a blue sweater" loading="lazy">
+        <div class="reveal about-second-img"><picture><source type="image/webp" srcset="assets/img/bio-2-480.webp 480w, assets/img/bio-2-664.webp 664w" sizes="(max-width: 900px) 92vw, 40vw"><img src="assets/img/bio-2.jpg" alt="Michael G seated in a red velvet chair wearing a blue sweater" width="664" height="1184" loading="lazy" decoding="async"></picture></div>
       </div>
     </section>
   </main>
@@ -121,7 +122,7 @@
     </div>
   </footer>
 
-  <script src="js/config.js"></script>
-  <script src="js/site.js"></script>
+  <script src="js/config.js?v=4" defer></script>
+  <script src="js/site.js?v=4" defer></script>
 </body>
 </html>

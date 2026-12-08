@@ -15,8 +15,9 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=4">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -64,7 +65,7 @@
 
     <div class="wrap">
       <article class="release sweet" id="mr-sweet">
-        <div class="release-art reveal"><img src="assets/img/cover-mr-sweet.jpg" alt="Mr. Sweet single cover art" loading="lazy"></div>
+        <div class="release-art reveal"><picture><source type="image/webp" srcset="assets/img/cover-mr-sweet-480.webp 480w, assets/img/cover-mr-sweet-800.webp 800w, assets/img/cover-mr-sweet-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 46vw"><img src="assets/img/cover-mr-sweet.jpg" alt="Mr. Sweet single cover art" width="1200" height="1200" loading="lazy" decoding="async"></picture></div>
         <div class="reveal">
           <p class="eyebrow">Single</p>
           <h2 class="display stack" aria-label="Mr. Sweet">
@@ -77,11 +78,18 @@
             <a class="btn btn-apple" data-link="mrSweet.apple"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.5 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5.1c.7-.9 1.2-2 1.1-3.1-1 0-2.3.7-3 1.6-.7.8-1.2 1.9-1.1 3 1.1.1 2.3-.6 3-1.5z"/></svg> Apple Music</a>
             <a class="btn btn-spotify" data-link="mrSweet.spotify"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-9-1-.4.1-.7-.1-.8-.5-.1-.3.2-.7.5-.7 3.9-.9 7.3-.5 10 1.1.3.2.4.6.2.9zm1.2-2.8a.8.8 0 0 1-1.1.3c-2.7-1.7-6.9-2.2-10.2-1.2a.8.8 0 1 1-.4-1.5c3.7-1.1 8.4-.6 11.5 1.3.4.2.5.7.2 1.1zm.1-2.8C14.6 8.8 9.2 8.6 6.1 9.6a1 1 0 1 1-.5-1.8c3.6-1.1 9.5-.9 13.3 1.3a1 1 0 0 1-1 1.7z"/></svg> Spotify</a>
           </div>
-          <div class="player" data-spotify-embed="mrSweet.spotify" data-title="Mr. Sweet on Spotify"></div>
+          <div class="preview" data-preview="mrSweet.apple">
+            <button class="pv-btn" type="button" aria-label="Play a preview of Mr. Sweet"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="6" y="5" width="4" height="14" rx="1"/><rect fill="currentColor" x="14" y="5" width="4" height="14" rx="1"/></svg><span class="pv-spin" aria-hidden="true"></span></button>
+            <div class="pv-body">
+              <div class="pv-top"><span class="pv-label">Listen to a preview</span><span class="pv-time">0:00 / 0:30</span></div>
+              <div class="pv-bar" role="slider" tabindex="0" aria-label="Preview position" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><i></i></div>
+              <small class="pv-credit">Preview courtesy of Apple Music</small>
+            </div>
+          </div>
         </div>
       </article>
       <article class="release omh" id="out-my-head">
-        <div class="release-art reveal"><img src="assets/img/cover-out-my-head.jpg" alt="Out My Head single cover art" loading="lazy"></div>
+        <div class="release-art reveal"><picture><source type="image/webp" srcset="assets/img/cover-out-my-head-480.webp 480w, assets/img/cover-out-my-head-800.webp 800w, assets/img/cover-out-my-head-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 46vw"><img src="assets/img/cover-out-my-head.jpg" alt="Out My Head single cover art" width="1200" height="1200" loading="lazy" decoding="async"></picture></div>
         <div class="reveal">
           <p class="eyebrow">Single</p>
           <h2 class="display stack" aria-label="Out My Head">
@@ -94,7 +102,14 @@
             <a class="btn btn-apple" data-link="outMyHead.apple"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.5 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5.1c.7-.9 1.2-2 1.1-3.1-1 0-2.3.7-3 1.6-.7.8-1.2 1.9-1.1 3 1.1.1 2.3-.6 3-1.5z"/></svg> Apple Music</a>
             <a class="btn btn-spotify" data-link="outMyHead.spotify"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-9-1-.4.1-.7-.1-.8-.5-.1-.3.2-.7.5-.7 3.9-.9 7.3-.5 10 1.1.3.2.4.6.2.9zm1.2-2.8a.8.8 0 0 1-1.1.3c-2.7-1.7-6.9-2.2-10.2-1.2a.8.8 0 1 1-.4-1.5c3.7-1.1 8.4-.6 11.5 1.3.4.2.5.7.2 1.1zm.1-2.8C14.6 8.8 9.2 8.6 6.1 9.6a1 1 0 1 1-.5-1.8c3.6-1.1 9.5-.9 13.3 1.3a1 1 0 0 1-1 1.7z"/></svg> Spotify</a>
           </div>
-          <div class="player" data-spotify-embed="outMyHead.spotify" data-title="Out My Head on Spotify"></div>
+          <div class="preview" data-preview="outMyHead.apple">
+            <button class="pv-btn" type="button" aria-label="Play a preview of Out My Head"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="6" y="5" width="4" height="14" rx="1"/><rect fill="currentColor" x="14" y="5" width="4" height="14" rx="1"/></svg><span class="pv-spin" aria-hidden="true"></span></button>
+            <div class="pv-body">
+              <div class="pv-top"><span class="pv-label">Listen to a preview</span><span class="pv-time">0:00 / 0:30</span></div>
+              <div class="pv-bar" role="slider" tabindex="0" aria-label="Preview position" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><i></i></div>
+              <small class="pv-credit">Preview courtesy of Apple Music</small>
+            </div>
+          </div>
         </div>
       </article>
     </div>
@@ -130,7 +145,7 @@
     </div>
   </footer>
 
-  <script src="js/config.js"></script>
-  <script src="js/site.js"></script>
+  <script src="js/config.js?v=4" defer></script>
+  <script src="js/site.js?v=4" defer></script>
 </body>
 </html>
