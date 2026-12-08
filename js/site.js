@@ -13,11 +13,7 @@
       a.target = "_blank";
       a.rel = "noopener";
     } else {
-      a.href = "#";
-      a.classList.add("is-pending");
-      a.setAttribute("aria-disabled", "true");
-      a.title = "Link coming soon";
-      a.addEventListener("click", function (e) { e.preventDefault(); });
+      a.remove(); // no link yet: hide it until one is added in config.js
     }
   });
 
@@ -51,6 +47,40 @@
     });
   }
 
+  // "Now playing" pill: appears at the bottom while a preview plays and its
+  // player has been scrolled out of view.
+  var NP = (function () {
+    var el = document.querySelector(".np");
+    var cur = null, curBox = null, visible = true, raf = null, io = null;
+    if (!el) return { attach: function () {}, detach: function () {} };
+    var title = el.querySelector(".np-title"), fill = el.querySelector(".np-bar i");
+    el.querySelector(".np-btn").addEventListener("click", function () { if (cur) cur.pause(); });
+    el.querySelector(".np-info").addEventListener("click", function (e) {
+      e.preventDefault();
+      if (curBox) curBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    function update() {
+      el.classList.toggle("show", !!cur && !visible);
+      if (cur) { fill.style.width = (cur.progress() * 100) + "%"; raf = requestAnimationFrame(update); }
+    }
+    if ("IntersectionObserver" in window) {
+      io = new IntersectionObserver(function (en) { visible = en[0].isIntersecting; });
+    }
+    return {
+      attach: function (p, box) {
+        cur = p; curBox = box; el.hidden = false;
+        title.textContent = box.getAttribute("data-title") || "Preview";
+        if (io) { io.disconnect(); io.observe(box); } else visible = false;
+        cancelAnimationFrame(raf); update();
+      },
+      detach: function (p) {
+        if (cur !== p) return;
+        cur = null; curBox = null; cancelAnimationFrame(raf);
+        el.classList.remove("show");
+      }
+    };
+  })();
+
   var AC = window.AudioContext || window.webkitAudioContext;
   var ctx = null;
 
@@ -62,7 +92,12 @@
     var time = box.querySelector(".pv-time");
     var audio = null, gain = null, urlP = null, fadingOut = false, rafVol = null;
 
-    function setUI(state) { box.setAttribute("data-state", state); btn.setAttribute("aria-label", (state === "playing" ? "Pause" : "Play") + " preview"); }
+    function setUI(state) {
+      box.setAttribute("data-state", state);
+      btn.setAttribute("aria-label", (state === "playing" ? "Pause" : "Play") + " preview");
+      if (state === "playing") NP.attach(self, box); else NP.detach(self);
+    }
+    self.progress = function () { return audio && audio.duration ? audio.currentTime / audio.duration : 0; };
 
     // Fade helper: Web Audio gain when available (works on iPhone too),
     // otherwise ramp the element volume.
@@ -324,7 +359,15 @@
       x0 = null;
     });
     show(0);
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) start();
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce) {
+      start();
+      car.addEventListener("mouseenter", stop);
+      car.addEventListener("mouseleave", start);
+      car.addEventListener("touchstart", stop, { passive: true });
+      car.addEventListener("touchend", function () { setTimeout(start, 2500); });
+      document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
+    }
   }
 
   // Forms (front-end only for now — not connected to email yet)
@@ -350,6 +393,40 @@
   } else {
     document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
   }
+
+  // Cover art tilts toward the mouse (computers only)
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll("[data-tilt]").forEach(function (el) {
+      var raf2 = null;
+      el.addEventListener("mousemove", function (e) {
+        var r = el.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width, yy = (e.clientY - r.top) / r.height;
+        cancelAnimationFrame(raf2);
+        raf2 = requestAnimationFrame(function () {
+          el.style.setProperty("--rx", ((0.5 - yy) * 10).toFixed(2) + "deg");
+          el.style.setProperty("--ry", ((x - 0.5) * 12).toFixed(2) + "deg");
+          el.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+          el.style.setProperty("--my", (yy * 100).toFixed(1) + "%");
+          el.classList.add("tilting");
+        });
+      });
+      el.addEventListener("mouseleave", function () {
+        cancelAnimationFrame(raf2);
+        el.classList.remove("tilting");
+        el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg");
+      });
+    });
+  }
+
+  // Photos fade in as they finish loading instead of popping in
+  document.querySelectorAll("main img").forEach(function (img) {
+    if (img.complete && img.naturalWidth) return;
+    img.classList.add("img-wait");
+    function done() { img.classList.add("img-in"); }
+    img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", done, { once: true });
+  });
 
   var y = document.querySelector("[data-year]");
   if (y) y.textContent = new Date().getFullYear();

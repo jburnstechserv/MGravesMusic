@@ -3,8 +3,8 @@
   MGRAVESMUSIC.COM — LINKS IN ONE PLACE
   Paste the real URLs between the quotes below. Every page
   (footer icons, Projects buttons, Linktree link) updates
-  automatically. A link left as "" still shows, but is
-  dimmed and does nothing until a URL is added.
+  automatically. A link left as "" is hidden until a URL
+  is added.
   ============================================================
 */
 window.SITE_LINKS = {
