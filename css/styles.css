@@ -797,19 +797,22 @@ img.img-wait.img-in { opacity: 1; }
 
 .np[hidden] { display: none; }
 
-/* ---------- Share button + toast ---------- */
+/* ---------- Share button (same circle as the social icons) + toast ---------- */
 .share-btn {
-  height: 48px; padding: 0 20px 0 16px; border-radius: 999px; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 9px;
-  font: 600 12px/1 var(--body); letter-spacing: .2em; text-transform: uppercase;
-  color: var(--ink); background: var(--sweet); border: 0;
-  transition: transform .25s, box-shadow .25s;
+  width: 48px; height: 48px; padding: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; background: transparent; color: inherit;
+  border: 1px solid rgba(255,255,255,.2);
+  transition: background .25s, border-color .25s, color .25s, transform .25s;
 }
-.share-btn svg { width: 18px; height: 18px; }
-.share-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 26px -10px rgba(245,182,227,.7); }
-.share-btn:active { transform: scale(.96); }
-.edu .share-btn { background: var(--edu-ink); color: #fff; }
-@media (max-width: 640px) { .socials { row-gap: 14px; } }
+.share-btn svg { width: 20px; height: 20px; }
+.share-btn:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); transform: translateY(-3px); }
+.edu .share-btn { border-color: rgba(26,23,36,.2); }
+.edu .share-btn:hover { background: var(--edu-ink); color: #fff; border-color: var(--edu-ink); }
+@media (max-width: 640px) { .socials { flex-wrap: nowrap; gap: 10px; } }
+@media (max-width: 380px) {
+  .socials a, .share-btn { width: 44px; height: 44px; }
+  .footer-bottom { font-size: 10.5px; letter-spacing: .1em; }
+}
 
 .toast {
   position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 80;
