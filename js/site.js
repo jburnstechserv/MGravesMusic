@@ -200,13 +200,99 @@
     });
   }
 
-  // Header background after scrolling
+  // Header: solid bar once you scroll, slides away while scrolling down,
+  // comes back as soon as you scroll up.
   var header = document.querySelector(".site-header");
+  var lastY = window.scrollY, ticking = false;
   function onScroll() {
-    if (header) header.classList.toggle("scrolled", window.scrollY > 24);
+    var y = window.scrollY;
+    if (header) {
+      header.classList.toggle("scrolled", y > 24);
+      if (!document.body.classList.contains("menu-open")) {
+        if (y > lastY + 6 && y > 240) header.classList.add("tucked");
+        else if (y < lastY - 6 || y < 240) header.classList.remove("tucked");
+      }
+    }
+    lastY = y; ticking = false;
   }
-  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
   onScroll();
+  // focus inside the header (keyboard users) always shows it
+  if (header) header.addEventListener("focusin", function () { header.classList.remove("tucked"); });
+
+  // ---------- Pull to refresh (phones & tablets) ----------
+  // Drag down from the top of the page about halfway down the screen and let
+  // go: the Mr. Sweet record spins and the page reloads.
+  (function () {
+    if (!window.matchMedia("(pointer: coarse)").matches) return;
+    var ptr = document.createElement("div");
+    ptr.className = "ptr";
+    ptr.setAttribute("aria-hidden", "true");
+    ptr.innerHTML = '<div class="ptr-ring"><div class="ptr-disc"></div></div>';
+    document.body.appendChild(ptr);
+    var ring = ptr.querySelector(".ptr-ring");
+    var startY = null, startX = 0, pull = 0, armed = false, busy = false, vibrated = false;
+
+    function threshold() { return window.innerHeight * 0.45; }
+    function render() {
+      var t = threshold();
+      var p = Math.min(1, pull / t);
+      var y = Math.min(pull * 0.42, t * 0.42) ; // follows the finger, with resistance
+      ptr.style.transform = "translate(-50%," + (y - 70) + "px) scale(" + (0.6 + 0.4 * p) + ")";
+      ptr.style.opacity = Math.min(1, p * 2.2);
+      ring.style.setProperty("--p", (p * 360).toFixed(1) + "deg");
+      ring.style.setProperty("--spin", (pull * 1.1).toFixed(1) + "deg");
+      ptr.classList.toggle("ready", p >= 1);
+      if (p >= 1 && !vibrated && navigator.vibrate) { navigator.vibrate(12); vibrated = true; }
+      if (p < 1) vibrated = false;
+    }
+    function reset() {
+      ptr.classList.add("settle");
+      pull = 0; render();
+      setTimeout(function () { ptr.classList.remove("settle"); }, 350);
+    }
+
+    document.addEventListener("touchstart", function (e) {
+      if (busy || e.touches.length !== 1) return;
+      if (window.scrollY > 0 || document.body.classList.contains("menu-open")) return;
+      if (e.target.closest("input, textarea, select, .pv-bar, [data-carousel]")) return;
+      startY = e.touches[0].clientY; startX = e.touches[0].clientX; armed = false;
+    }, { passive: true });
+
+    document.addEventListener("touchmove", function (e) {
+      if (startY === null || busy) return;
+      var dy = e.touches[0].clientY - startY, dx = e.touches[0].clientX - startX;
+      if (!armed) {
+        if (dy > 8 && Math.abs(dy) > Math.abs(dx) && window.scrollY <= 0) armed = true;
+        else if (dy < -4 || Math.abs(dx) > 12) { startY = null; return; }
+        else return;
+      }
+      if (dy <= 0) { pull = 0; render(); return; }
+      e.preventDefault(); // stop the browser's own bounce / refresh
+      pull = dy; render();
+    }, { passive: false });
+
+    function end() {
+      if (startY === null) return;
+      startY = null;
+      if (!armed) return;
+      armed = false;
+      if (pull >= threshold()) {
+        busy = true;
+        ptr.classList.add("settle", "refreshing");
+        ptr.style.transform = "translate(-50%, 34px) scale(1)";
+        ptr.style.opacity = 1;
+        document.body.classList.add("is-refreshing");
+        setTimeout(function () { location.reload(); }, 750);
+      } else {
+        reset();
+      }
+    }
+    document.addEventListener("touchend", end);
+    document.addEventListener("touchcancel", function () { startY = null; armed = false; reset(); });
+  })();
 
   // Home carousel
   var car = document.querySelector("[data-carousel]");

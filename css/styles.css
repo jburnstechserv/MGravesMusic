@@ -36,7 +36,10 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; overscroll-behavior-y: none; }
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+a, button { -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0;
   background: var(--ink);
@@ -72,14 +75,25 @@ body:not(.edu)::after {
 .site-header {
   position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--header-h);
   display: flex; align-items: center;
-  transition: background .3s, backdrop-filter .3s, border-color .3s;
-  border-bottom: 1px solid transparent;
+  transition: transform .4s cubic-bezier(.2,.7,.2,1), height .3s ease, background-color .3s ease, box-shadow .3s ease;
+  will-change: transform;
 }
-.site-header.scrolled, .menu-open .site-header {
-  background: rgba(7, 6, 10, .82);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  border-bottom-color: rgba(255,255,255,.06);
+/* soft fade at the very top so the logo stays readable over photos */
+.site-header::before {
+  content: ""; position: absolute; inset: 0 0 -30px 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(rgba(7,6,10,.7), rgba(7,6,10,0)); transition: opacity .3s;
 }
+/* once scrolling: a clean solid bar (no frosted blur smearing the photos) */
+.site-header.scrolled { height: 62px; background-color: #09080d; box-shadow: 0 10px 30px -18px rgba(0,0,0,.8); }
+.site-header.scrolled::before { opacity: 0; }
+.site-header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; opacity: 0; transition: opacity .3s;
+  background: linear-gradient(90deg, transparent, rgba(245,182,227,.55), rgba(191,230,255,.45), transparent);
+}
+.site-header.scrolled::after { opacity: 1; }
+.site-header.tucked { transform: translateY(-100%); box-shadow: none; }
+.menu-open .site-header { height: var(--header-h); background-color: var(--ink); transform: none; }
+.menu-open .site-header::before { opacity: 0; }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; max-width: none; }
 .logo {
   font-family: var(--display); font-size: 30px; letter-spacing: .04em; text-decoration: none;
@@ -151,6 +165,7 @@ body:not(.edu)::after {
   transition: background .25s, color .25s, border-color .25s, transform .25s;
 }
 .btn:hover { background: var(--paper); color: var(--ink); transform: translateY(-2px); }
+.btn:active { transform: scale(.97); transition-duration: .08s; }
 .btn-sweet { background: var(--sweet); border-color: transparent; color: var(--ink); }
 .btn-sweet:hover { background: var(--paper); }
 .btn svg { width: 18px; height: 18px; flex: none; }
@@ -466,7 +481,9 @@ body.edu {
   background: var(--edu-bg); color: var(--edu-ink);
   font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
 }
-.edu .site-header.scrolled, .edu.menu-open .site-header { background: rgba(250, 248, 252, .9); border-bottom-color: rgba(26,23,36,.08); }
+.edu .site-header.scrolled, .edu.menu-open .site-header { background-color: #faf8fc; box-shadow: 0 10px 30px -22px rgba(26,23,36,.35); }
+.edu .site-header::before { background: linear-gradient(rgba(250,248,252,.8), rgba(250,248,252,0)); }
+.edu .site-header::after { background: linear-gradient(90deg, transparent, rgba(200,111,176,.45), rgba(79,159,217,.4), transparent); }
 .edu .site-header { color: var(--edu-ink); }
 .edu .logo span { background: linear-gradient(135deg, #c86fb0, #8a6bd6 50%, #4f9fd9); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .edu .site-nav a::after { background: linear-gradient(90deg, #c86fb0, #4f9fd9); }
@@ -590,8 +607,8 @@ picture { display: block; }
   :root { --header-h: 64px; }
   .logo { font-size: 26px; }
   /* a blur on the header would trap the fixed menu inside it, so use a solid bar while open */
-  .menu-open .site-header { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--ink); }
-  .edu.menu-open .site-header { background: var(--edu-bg); }
+  .site-header.scrolled { height: 56px; }
+  .menu-open .site-header { height: var(--header-h); }
   .site-nav { height: calc(100svh - var(--header-h)); }
   .menu-socials { display: flex; gap: 14px; margin-top: 18px; }
   .menu-socials a {
@@ -692,3 +709,32 @@ picture { display: block; }
 @media (max-width: 360px) {
   .services { grid-template-columns: 1fr; }
 }
+
+/* ---------- Pull to refresh ---------- */
+.ptr {
+  position: fixed; top: 0; left: 50%; z-index: 70; pointer-events: none;
+  width: 72px; height: 72px; opacity: 0; transform: translate(-50%, -70px) scale(.6);
+}
+.ptr.settle { transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s; }
+.ptr-ring {
+  --p: 0deg; --spin: 0deg;
+  width: 100%; height: 100%; border-radius: 50%; padding: 4px;
+  background: conic-gradient(var(--candy-pink), var(--lilac), var(--baby-blue) var(--p), rgba(255,255,255,.14) var(--p));
+  box-shadow: 0 12px 30px -6px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08);
+  transition: box-shadow .25s;
+}
+.ptr-disc {
+  width: 100%; height: 100%; border-radius: 50%;
+  background: #000 url("../assets/img/refresh-disc.webp") center / cover;
+  transform: rotate(var(--spin)); position: relative;
+}
+/* record spindle hole */
+.ptr-disc::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px rgba(255,255,255,.75);
+}
+.ptr.ready .ptr-ring { box-shadow: 0 12px 30px -6px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.1), 0 0 26px rgba(245,182,227,.65); }
+.ptr.refreshing .ptr-disc { animation: ptrspin .7s linear infinite; }
+@keyframes ptrspin { from { transform: rotate(var(--spin)); } to { transform: rotate(calc(var(--spin) + 360deg)); } }
+body.is-refreshing main, body.is-refreshing .site-footer { opacity: .55; transition: opacity .3s; }
+.edu .ptr-ring { box-shadow: 0 12px 30px -8px rgba(26,23,36,.35); }
