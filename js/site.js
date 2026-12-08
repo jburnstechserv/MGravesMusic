@@ -21,6 +21,19 @@
     }
   });
 
+  // Spotify players (built from the track links in config.js)
+  document.querySelectorAll("[data-spotify-embed]").forEach(function (box) {
+    var url = get(box.getAttribute("data-spotify-embed"));
+    var m = url && url.match(/open\.spotify\.com\/(track|album|artist|playlist)\/([A-Za-z0-9]+)/);
+    if (!m) { box.remove(); return; }
+    var f = document.createElement("iframe");
+    f.src = "https://open.spotify.com/embed/" + m[1] + "/" + m[2] + "?utm_source=generator&theme=0";
+    f.title = box.getAttribute("data-title") || "Spotify player";
+    f.loading = "lazy";
+    f.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+    box.appendChild(f);
+  });
+
   // Mobile menu
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.querySelector(".site-nav");
