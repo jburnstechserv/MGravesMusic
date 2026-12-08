@@ -796,3 +796,27 @@ img.img-wait.img-in { opacity: 1; }
 }
 
 .np[hidden] { display: none; }
+
+/* ---------- Share button + toast ---------- */
+.share-btn {
+  height: 48px; padding: 0 20px 0 16px; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 9px;
+  font: 600 12px/1 var(--body); letter-spacing: .2em; text-transform: uppercase;
+  color: var(--ink); background: var(--sweet); border: 0;
+  transition: transform .25s, box-shadow .25s;
+}
+.share-btn svg { width: 18px; height: 18px; }
+.share-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 26px -10px rgba(245,182,227,.7); }
+.share-btn:active { transform: scale(.96); }
+.edu .share-btn { background: var(--edu-ink); color: #fff; }
+@media (max-width: 640px) { .socials { row-gap: 14px; } }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 80;
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  padding: 12px 20px; border-radius: 999px; font-size: 14px; font-weight: 500;
+  background: var(--paper); color: var(--ink); box-shadow: 0 14px 30px -10px rgba(0,0,0,.6);
+  transition: transform .3s, opacity .3s; max-width: calc(100vw - 40px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+.edu .toast { background: var(--edu-ink); color: #fff; }

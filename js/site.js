@@ -428,6 +428,28 @@
     img.addEventListener("error", done, { once: true });
   });
 
+  // Share button: phone share sheet when available, otherwise copy the link
+  var toast = document.querySelector(".toast"), toastT;
+  function showToast(msg) {
+    if (!toast) return;
+    toast.textContent = msg; toast.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(function () { toast.classList.remove("show"); }, 2200);
+  }
+  document.querySelectorAll(".share-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var url = location.href.split("#")[0];
+      var data = { title: document.title, text: "Check out Michael G", url: url };
+      if (navigator.share) {
+        navigator.share(data).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(function () { showToast("Link copied"); },
+          function () { showToast(url); });
+      } else {
+        showToast(url);
+      }
+    });
+  });
+
   var y = document.querySelector("[data-year]");
   if (y) y.textContent = new Date().getFullYear();
 })();
