@@ -794,3 +794,5 @@ img.img-wait.img-in { opacity: 1; }
   [data-tilt] { transform: none !important; }
   .np { transition: none; }
 }
+
+.np[hidden] { display: none; }
