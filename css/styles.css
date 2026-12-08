@@ -227,11 +227,11 @@ section { position: relative; }
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
 }
-.slide {
-  position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s ease;
-}
-.slide img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); transition: transform 6s ease-out; }
-.slide.active { opacity: 1; z-index: 1; }
+.carousel { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.carousel.dragging { cursor: grabbing; }
+.track { display: flex; height: 100%; will-change: transform; }
+.slide { flex: 0 0 100%; height: 100%; overflow: hidden; }
+.slide img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 5s ease-out; pointer-events: none; -webkit-user-drag: none; }
 .slide.active img { transform: scale(1); }
 .carousel-ui {
   position: absolute; left: 0; right: 0; bottom: 22px; z-index: 4;

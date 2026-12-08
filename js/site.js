@@ -329,45 +329,93 @@
     document.addEventListener("touchcancel", function () { startY = null; armed = false; reset(); });
   })();
 
-  // Home carousel
+  // Home carousel: photos slide on their own; swipe (or drag with a mouse)
+  // to go to the next / previous photo, then it carries on rotating.
   var car = document.querySelector("[data-carousel]");
   if (car) {
-    var slides = car.querySelectorAll(".slide");
-    var dots = document.querySelectorAll("[data-carousel-dots] button");
+    var track = car.querySelector(".track");
+    var real = Array.prototype.slice.call(track.children);
+    var n = real.length;
     var bg = document.querySelectorAll(".hero-bg .bg");
-    var i = 0, timer;
-    function show(n) {
-      i = (n + slides.length) % slides.length;
-      slides.forEach(function (s, k) { s.classList.toggle("active", k === i); });
-      bg.forEach(function (s, k) { s.classList.toggle("active", k === i); });
-      dots.forEach(function (d, k) { d.setAttribute("aria-current", k === i ? "true" : "false"); });
-    }
-    function start() { stop(); timer = setInterval(function () { show(i + 1); }, 4500); }
-    function stop() { if (timer) clearInterval(timer); }
-    dots.forEach(function (d, k) { d.addEventListener("click", function () { show(k); start(); }); });
-    var prev = document.querySelector("[data-carousel-prev]");
-    var next = document.querySelector("[data-carousel-next]");
-    if (prev) prev.addEventListener("click", function () { show(i - 1); start(); });
-    if (next) next.addEventListener("click", function () { show(i + 1); start(); });
-    // swipe
-    var x0 = null;
-    car.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-    car.addEventListener("touchend", function (e) {
-      if (x0 === null) return;
-      var dx = e.changedTouches[0].clientX - x0;
-      if (Math.abs(dx) > 40) { show(dx < 0 ? i + 1 : i - 1); start(); }
-      x0 = null;
+    // copies at both ends make the loop seamless
+    var firstClone = real[0].cloneNode(true), lastClone = real[n - 1].cloneNode(true);
+    [firstClone, lastClone].forEach(function (c) {
+      c.setAttribute("aria-hidden", "true");
+      c.querySelectorAll("img").forEach(function (im) { im.alt = ""; });
     });
-    show(0);
+    track.appendChild(firstClone);
+    track.insertBefore(lastClone, real[0]);
+    var all = track.children;
+    var pos = 1, timer = null, animating = false, safety = null;
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduce) {
-      start();
-      car.addEventListener("mouseenter", stop);
-      car.addEventListener("mouseleave", start);
-      car.addEventListener("touchstart", stop, { passive: true });
-      car.addEventListener("touchend", function () { setTimeout(start, 2500); });
-      document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
+    var DUR = 700;
+
+    function mark() {
+      var r = (pos - 1 + n) % n;
+      for (var k = 0; k < all.length; k++) all[k].classList.toggle("active", k === pos);
+      bg.forEach(function (s, k) { s.classList.toggle("active", k === r); });
     }
+    function place(offsetPx, animate) {
+      track.style.transition = animate ? "transform " + DUR + "ms cubic-bezier(.65,0,.25,1)" : "none";
+      track.style.transform = "translate3d(calc(" + (-pos * 100) + "% + " + (offsetPx || 0) + "px),0,0)";
+    }
+    function settle() {
+      animating = false; clearTimeout(safety);
+      if (pos === 0) { pos = n; place(0, false); mark(); }
+      else if (pos === n + 1) { pos = 1; place(0, false); mark(); }
+    }
+    function go(to) {
+      if (animating) return;
+      animating = true;
+      pos = to; mark(); place(0, true);
+      clearTimeout(safety); safety = setTimeout(settle, DUR + 120); // in case transitionend is missed
+    }
+    track.addEventListener("transitionend", function (e) { if (e.target === track && animating) settle(); });
+    function next() { go(pos + 1); }
+    function prev() { go(pos - 1); }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    function start() { stop(); if (!reduce) timer = setInterval(next, 4500); }
+
+    // drag / swipe
+    var startX = null, startY = 0, dx = 0, dragging = false, t0 = 0, pid = null, moved = false;
+    car.addEventListener("pointerdown", function (e) {
+      if (animating || (e.pointerType === "mouse" && e.button !== 0)) return;
+      startX = e.clientX; startY = e.clientY; dx = 0; dragging = false; moved = false; t0 = Date.now(); pid = e.pointerId;
+      stop();
+    });
+    car.addEventListener("pointermove", function (e) {
+      if (startX === null || e.pointerId !== pid) return;
+      var mx = e.clientX - startX, my = e.clientY - startY;
+      if (!dragging) {
+        if (Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my)) {
+          dragging = true; moved = true; car.classList.add("dragging");
+          try { car.setPointerCapture(pid); } catch (err) {}
+        } else if (Math.abs(my) > 10) { startX = null; start(); return; }
+        else return;
+      }
+      dx = mx; place(dx, false);
+    });
+    function release() {
+      if (startX === null) return;
+      var w = car.offsetWidth, fast = Math.abs(dx) > 30 && Date.now() - t0 < 300;
+      startX = null; car.classList.remove("dragging");
+      if (dragging && (Math.abs(dx) > w * 0.2 || fast)) { dx < 0 ? next() : prev(); }
+      else if (dragging) { place(0, true); }
+      dragging = false; dx = 0;
+      start();
+    }
+    car.addEventListener("pointerup", release);
+    car.addEventListener("pointercancel", release);
+    car.addEventListener("click", function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
+    car.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    car.tabIndex = 0;
+    car.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { next(); start(); }
+      if (e.key === "ArrowLeft") { prev(); start(); }
+    });
+    document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
+
+    mark(); place(0, false); start();
   }
 
   // Forms (front-end only for now — not connected to email yet)
