@@ -810,6 +810,7 @@ img.img-wait.img-in { opacity: 1; }
 .edu .share-btn:hover { background: var(--edu-ink); color: #fff; border-color: var(--edu-ink); }
 @media (max-width: 640px) { .socials { flex-wrap: nowrap; gap: 10px; } }
 @media (max-width: 380px) {
+  .socials { flex-wrap: wrap; }
   .socials a, .share-btn { width: 44px; height: 44px; }
   .footer-bottom { font-size: 10.5px; letter-spacing: .1em; }
 }
